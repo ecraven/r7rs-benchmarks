@@ -79,7 +79,8 @@ SYNTH_BENCHMARKS="equal bv2string"
 
 ALL_BENCHMARKS="$GABRIEL_BENCHMARKS $NUM_BENCHMARKS $KVW_BENCHMARKS $IO_BENCHMARKS $OTHER_BENCHMARKS $GC_BENCHMARKS $SYNTH_BENCHMARKS"
 
-ALL_SYSTEMS="bigloo bones chez chibi chicken cyclone femtolisp gambitc gauche gerbil guile ironscheme kawa larceny loko mit mosh picrin racket s7 s9fes sagittarius stklos tr7 ypsilon" # tinyscheme seems to run out of memory or time on *every* benchmark :-/
+ALL_SYSTEMS="bigloo bones chez chibi chicken curry cyclone femtolisp gambitc gauche gerbil guile ironscheme kawa larceny loko mit mosh picrin racket s7 s9fes sagittarius stklos tr7 ypsilon"
+# tinyscheme seems to run out of memory or time on *every* benchmark :-/
 # petite-chez  chickencsi
 # foment owllisp rhizome rscheme scheme48 vicare
 ################################################################
@@ -113,6 +114,7 @@ setup ()
     CHIBI=${CHIBI:-"chibi-scheme"}
     CHICKEN_CSC=${CHICKEN_CSC:-"chicken-csc"}
     CHICKEN_CSI=${CHICKEN_CSI:-"chicken-csi"}
+    CURRY=${CURRY:-"curry"}
     CYCLONE=${CYCLONE:-"cyclone"}
     FEMTOLISP=${FEMTOLISP:-"flisp"}
     FOMENT=${FOMENT:-"foment"}
@@ -171,6 +173,7 @@ Usage: bench [-r runs] <system> <benchmark>
   chibi            for Chibi
   chicken          for Chicken (compiled)
   chickencsi       for Chicken (interpreted)
+  curry            for Curry
   cyclone          for Cyclone
   foment           for Foment
   gambitc          for GambitC Scheme
@@ -343,6 +346,19 @@ henchman_comp ()
 henchman_exec ()
 {
     time "${HENCHMAN}" --nocontract --r7rs --program "$1" < "$2"
+}
+
+# -----------------------------------------------------------------------------
+# Definitions specific to Curry
+
+curry_comp ()
+{
+    "${CURRY}" -c "$1" -o "$2"
+}
+
+curry_exec ()
+{
+    time "${CURRY}" "$1" < "$2"
 }
 
 # -----------------------------------------------------------------------------
@@ -1110,6 +1126,13 @@ for system in $systems ; do
                 EXTENSION="scm"
                 EXTENSIONCOMP="exe"
                 ;;
+
+        curry) NAME='Curry'
+              COMP=curry_comp
+              EXEC=curry_exec
+              EXTENSION="scm"
+              EXTENSIONCOMP="scc"
+              ;;
 
         chez) NAME='Chez'
               COMP=chez_comp
